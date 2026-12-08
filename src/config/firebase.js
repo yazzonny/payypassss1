@@ -299,6 +299,24 @@ export const orderService = {
   }
 };
 
+// --- One-click database seeding (admin only, enforced by Firestore rules) ---
+export const seedDatabase = async () => {
+  if (!(isLiveFirebaseConfigured && db)) throw new Error('Firebase is not configured.');
+  const existing = await getDocs(collection(db, 'products'));
+  const have = new Set(existing.docs.map(d => d.id));
+  let added = 0;
+  for (const product of INITIAL_PRODUCTS) {
+    if (have.has(product.id)) continue; // never overwrite edited products
+    await setDoc(doc(db, 'products', product.id), product);
+    added += 1;
+  }
+  const settings = await getDoc(doc(db, 'settings', 'general'));
+  if (!settings.exists()) {
+    await setDoc(doc(db, 'settings', 'general'), withDefaults({}));
+  }
+  return { added, skipped: INITIAL_PRODUCTS.length - added };
+};
+
 // --- Image Upload Service ---
 export const imageService = {
   async upload(file, folder = 'products') {

@@ -1,6 +1,6 @@
 import { useToast } from '../../context/ToastContext';
 import React, { useState, useEffect } from 'react';
-import { isLiveFirebaseConfigured, settingsService, DEFAULT_SETTINGS } from '../../config/firebase';
+import { isLiveFirebaseConfigured, settingsService, seedDatabase, DEFAULT_SETTINGS } from '../../config/firebase';
 import { useLanguage } from '../../../src/context/LanguageContext';
 import { INITIAL_PRODUCTS, INITIAL_ORDERS } from '../../data/initialProducts';
 import {
@@ -74,6 +74,22 @@ VITE_FIREBASE_APP_ID=1:1234567890:web:abcdef`;
     navigator.clipboard.writeText(envSnippet);
     setCopiedEnv(true);
     setTimeout(() => setCopiedEnv(false), 2000);
+  };
+
+  const [seeding, setSeeding] = useState(false);
+  const handleSeed = async () => {
+    setSeeding(true);
+    try {
+      const { added, skipped } = await seedDatabase();
+      toast.success(language === 'ar'
+        ? `تمت التعبئة: ${added} منتج جديد، تم تخطي ${skipped} موجود.`
+        : `Database seeded: ${added} product(s) added, ${skipped} already existed.`);
+    } catch (err) {
+      console.error(err);
+      toast.error(language === 'ar'
+        ? 'فشلت التعبئة. تأكد أنك مسجّل بحساب الأدمن وأن القواعد منشورة.'
+        : 'Seeding failed. Make sure you are signed in as admin and the rules are published.');
+    } finally { setSeeding(false); }
   };
 
   const handleResetCatalog = () => {
@@ -301,6 +317,17 @@ VITE_FIREBASE_APP_ID=1:1234567890:web:abcdef`;
               <span>{copiedEnv ? (language === 'ar' ? 'تم النسخ!' : 'Copied!') : (language === 'ar' ? 'نسخ القالب' : 'Copy')}</span>
             </button>
           </div>
+
+          {isLiveFirebaseConfigured && (
+            <div className="reset-data-box">
+              <button onClick={handleSeed} disabled={seeding} aria-busy={seeding} className="btn btn-primary reset-btn">
+                <Database size={14} />
+                <span>{seeding
+                  ? (language === 'ar' ? 'جاري التعبئة…' : 'Seeding…')
+                  : (language === 'ar' ? 'تعبئة قاعدة البيانات بالمنتجات الأولية' : 'Seed database with starter products')}</span>
+              </button>
+            </div>
+          )}
 
           <div className="reset-data-box">
             <button
