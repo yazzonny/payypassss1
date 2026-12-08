@@ -1,3 +1,4 @@
+import { useToast } from '../../context/ToastContext';
 import React, { useEffect, useMemo, useState } from 'react';
 import { settingsService } from '../../config/firebase';
 import { useLanguage } from '../../context/LanguageContext';
@@ -47,6 +48,7 @@ const GROUPS = [
 
 export const AdminContent = () => {
   const { language, t } = useLanguage();
+  const toast = useToast();
   const ar = language === 'ar';
   const [content, setContent] = useState({ en: {}, ar: {} });
   const [defaults, setDefaults] = useState({ en: {}, ar: {} });
@@ -90,7 +92,7 @@ export const AdminContent = () => {
       setTimeout(() => setSaved(false), 2500);
     } catch (e) {
       console.error(e);
-      alert(ar ? 'تعذّر الحفظ' : 'Failed to save');
+      toast.error(ar ? 'تعذّر الحفظ' : 'Failed to save');
     } finally { setSaving(false); }
   };
 

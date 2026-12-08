@@ -1,5 +1,9 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { ToastProvider } from './context/ToastContext';
+import { PageSkeleton } from './components/common/Skeleton';
+import { RouteMeta } from './components/layout/RouteMeta';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { LanguageProvider } from './context/LanguageContext';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -30,16 +34,18 @@ const AdminSettings = lazy(() => import('./pages/admin/AdminSettings').then(m =>
 function App() {
   return (
     <LanguageProvider>
+      <ToastProvider>
       <AuthProvider>
         <CartProvider>
           <BrowserRouter>
+            <RouteMeta />
             <div className="app-shell">
               <AnnouncementBar />
               <Navbar />
               <a href="#main" className="skip-link">Skip to content</a>
               <main id="main" className="main-content">
                 <ErrorBoundary>
-                <Suspense fallback={<div className="route-loading"><span className="route-spinner" /></div>}>
+                <Suspense fallback={<PageSkeleton />}>
                 <Routes>
                   {/* Public Storefront Routes */}
                   <Route path="/" element={<HomePage />} />
@@ -61,7 +67,7 @@ function App() {
                   </Route>
 
                   {/* Fallback */}
-                  <Route path="*" element={<Navigate to="/" replace />} />
+                  <Route path="*" element={<NotFoundPage />} />
                 </Routes>
                 </Suspense>
                 </ErrorBoundary>
@@ -71,6 +77,7 @@ function App() {
           </BrowserRouter>
         </CartProvider>
       </AuthProvider>
+      </ToastProvider>
     </LanguageProvider>
   );
 }

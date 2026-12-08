@@ -4,6 +4,7 @@ import { Hero } from '../components/home/Hero';
 import { CategoryBanners } from '../components/home/CategoryBanners';
 import { TrustSection } from '../components/home/TrustSection';
 import { Reveal } from '../components/fx/Reveal';
+import { ProductGridSkeleton } from '../components/common/Skeleton';
 import { ProductCard } from '../components/common/ProductCard';
 import { productService } from '../config/firebase';
 import { useLanguage } from '../../src/context/LanguageContext';
@@ -59,11 +60,11 @@ export const HomePage = () => {
             </Link>
           </div>
 
-          <div className="grid-products">
+          {loading ? <ProductGridSkeleton count={4} /> : <div className="grid-products">
             {displayProducts.map((prod, i) => (
               <Reveal key={prod.id} delay={i * 80}><ProductCard product={prod} /></Reveal>
             ))}
-          </div>
+          </div>}
         </div>
       </section>
 

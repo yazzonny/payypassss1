@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Reveal } from '../components/fx/Reveal';
+import { ProductGridSkeleton } from '../components/common/Skeleton';
 import { ProductCard } from '../components/common/ProductCard';
 import { productService } from '../config/firebase';
 import { useLanguage } from '../../src/context/LanguageContext';
@@ -193,10 +194,7 @@ export const CatalogPage = () => {
 
         {/* Products Grid or Empty State */}
         {loading ? (
-          <div className="catalog-loading-state">
-            <div className="spinner" />
-            <p>{language === 'ar' ? 'جاري تحميل المنتجات...' : 'Loading catalog...'}</p>
-          </div>
+          <ProductGridSkeleton />
         ) : filteredProducts.length > 0 ? (
           <div className="grid-products">
             {filteredProducts.map((product, idx) => (

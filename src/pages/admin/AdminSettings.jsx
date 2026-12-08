@@ -1,3 +1,4 @@
+import { useToast } from '../../context/ToastContext';
 import React, { useState, useEffect } from 'react';
 import { isLiveFirebaseConfigured, settingsService, DEFAULT_SETTINGS } from '../../config/firebase';
 import { useLanguage } from '../../../src/context/LanguageContext';
@@ -18,6 +19,7 @@ import {
 
 export const AdminSettings = () => {
   const { language, t } = useLanguage();
+  const toast = useToast();
   const [copiedEnv, setCopiedEnv] = useState(false);
   const [resetSuccess, setResetSuccess] = useState(false);
 
@@ -54,7 +56,7 @@ export const AdminSettings = () => {
       setTimeout(() => setSaveSuccess(false), 3000);
     } catch (err) {
       console.error('Error saving store settings:', err);
-      alert('Failed to save settings');
+      toast.error('Failed to save settings');
     } finally {
       setSavingSettings(false);
     }

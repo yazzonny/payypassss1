@@ -3,18 +3,21 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useCart } from '../../context/CartContext';
 import { formatPrice } from '../../utils/formatters';
+import { useToast } from '../../context/ToastContext';
 import { Tilt } from '../fx/Tilt';
 import { ShoppingCart, Star, Zap } from 'lucide-react';
 
 export const ProductCard = ({ product }) => {
   const { language, t, tObj } = useLanguage();
   const { addToCart } = useCart();
+  const toast = useToast();
 
   const handleQuickAdd = (e) => {
     e.preventDefault();
     e.stopPropagation();
     const defaultVariant = product.variants && product.variants.length > 0 ? product.variants[0] : null;
     addToCart(product, defaultVariant, 1);
+    toast.success(`${tObj(product, 'name')} — ${language === 'ar' ? 'أُضيف إلى السلة' : 'added to cart'}`);
   };
 
   const name = tObj(product, 'name');

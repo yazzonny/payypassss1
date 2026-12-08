@@ -1,3 +1,4 @@
+import { useToast } from '../context/ToastContext';
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useLanguage } from '../../src/context/LanguageContext';
@@ -17,6 +18,7 @@ import {
 
 export const CheckoutPage = () => {
   const { language, t, isRTL } = useLanguage();
+  const toast = useToast();
   const { items, subtotal, discountAmount, total, coupon, clearCart } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -100,7 +102,7 @@ export const CheckoutPage = () => {
     } catch (err) {
       if (err.message !== 'Validation failed') {
         console.error('Order creation error:', err);
-        alert(language === 'ar' ? 'حدث خطأ أثناء إنشاء الطلب' : 'Failed to create order. Please try again.');
+        toast.error(language === 'ar' ? 'حدث خطأ أثناء إنشاء الطلب' : 'Failed to create order. Please try again.');
       }
       throw err;
     } finally {
