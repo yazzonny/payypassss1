@@ -1,3 +1,4 @@
+import { useToast } from '../../context/ToastContext';
 import React, { useState, useEffect } from 'react';
 import { productService, imageService } from '../../config/firebase';
 import { useLanguage } from '../../../src/context/LanguageContext';
@@ -7,18 +8,16 @@ import {
   Edit2,
   Trash2,
   Image as ImageIcon,
-  Check,
   X,
   UploadCloud,
-  Layers,
   AlertCircle,
-  Eye,
   Tv,
   Gamepad2
 } from 'lucide-react';
 
 export const AdminProducts = () => {
   const { language, t } = useLanguage();
+  const toast = useToast();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -146,7 +145,7 @@ export const AdminProducts = () => {
 
   const handleRemoveVariant = (index) => {
     if (formData.variants.length <= 1) {
-      alert(language === 'ar' ? 'يجب الإبقاء على باقة واحدة على الأقل' : 'Must have at least one variant');
+      toast.error(language === 'ar' ? 'يجب الإبقاء على باقة واحدة على الأقل' : 'Must have at least one variant');
       return;
     }
     setFormData(prev => ({
@@ -158,7 +157,7 @@ export const AdminProducts = () => {
   const handleSaveProduct = async (e) => {
     e.preventDefault();
     if (!formData.name_en || !formData.name_ar) {
-      alert(language === 'ar' ? 'يرجى إدخال اسم المنتج باللغتين' : 'Please provide product name in both languages');
+      toast.error(language === 'ar' ? 'يرجى إدخال اسم المنتج باللغتين' : 'Please provide product name in both languages');
       return;
     }
 
@@ -175,7 +174,7 @@ export const AdminProducts = () => {
       fetchProducts();
     } catch (err) {
       console.error('Error saving product:', err);
-      alert('Failed to save product');
+      toast.error('Failed to save product');
     } finally {
       setSaving(false);
     }

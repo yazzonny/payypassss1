@@ -1,3 +1,4 @@
+import { useToast } from '../../context/ToastContext';
 import React, { useState, useEffect } from 'react';
 import { orderService } from '../../config/firebase';
 import { useLanguage } from '../../../src/context/LanguageContext';
@@ -26,6 +27,7 @@ import {
 
 export const AdminOrders = () => {
   const { language, t } = useLanguage();
+  const toast = useToast();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -95,7 +97,7 @@ export const AdminOrders = () => {
       }
     } catch (err) {
       console.error('Error confirming payment:', err);
-      alert('Failed to update status');
+      toast.error('Failed to update status');
     }
   };
 
@@ -115,7 +117,7 @@ export const AdminOrders = () => {
       await fetchOrders();
     } catch (err) {
       console.error('Error saving delivery:', err);
-      alert('Failed to mark order as delivered');
+      toast.error('Failed to mark order as delivered');
     } finally {
       setSavingDelivery(false);
     }
@@ -140,7 +142,7 @@ export const AdminOrders = () => {
       await fetchOrders();
     } catch (err) {
       console.error('Error rejecting order:', err);
-      alert('Failed to cancel order');
+      toast.error('Failed to cancel order');
     } finally {
       setSavingRejection(false);
     }
